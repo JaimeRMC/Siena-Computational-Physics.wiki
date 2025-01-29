@@ -1,0 +1,1 @@
+This course details basic python coding methods. It is project and team oriented, and explorations include the motion of massive and charged particles, chaotic systems, and random systems, as well as the numerical solution of differential equations, fast Fourier transforms, and Monte Carlo techniques.
