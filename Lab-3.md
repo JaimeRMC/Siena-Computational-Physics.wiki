@@ -25,3 +25,87 @@
 * Accuracy and Time Step Choice
     * Smaller Δt values improve accuracy but increase computation time, while larger values risk instability. 
     * A well-chosen Δt balances efficiency and precision; in our case, Δt=0.1 seconds provided reliable results.
+# Cyclist Lab: Overview
+* This project explores the numerical modeling of an object falling under the influence of gravity and air resistance using the Euler Method. Instead of solving differential equations analytically (which is often impossible for complex systems), we use a stepwise numerical approach to approximate the motion.
+* Newton’s third law: F = ma
+    * Isolating for acceleration gives a = F/m, but for free fall under only gravity, acceleration is simply a = g.
+    * However, when air resistance is introduced, we use the drag force, which is inversely proportional to velocity: F(drag) = -bv
+* Using the Euler Method, we numerically update velocity and position at each small time step Δt, instead of solving a differential equation directly. This allows us to observe how air resistance affects motion over time.
+# Cyclist Lab: Modeling With & Without Air Resistance
+* Modeling free-fall without air resistance
+    * This is used for objects falling under gravity alone. The object starts at rest, and at each time step Δt, velocity us updated with v(i+1) = v(i) + gΔt, and position is updated with x(i+1) = x(i) + v(i)*Δt. 
+```
+# define variables and initial conditions
+
+P = 400
+m = 70
+v0 = 4
+dt = 0.1
+tmax = 200
+
+# call initialize and save output as t,v
+t, v = initialize(v0, tmax, dt)
+# call calculate, and save output as tnoair,vnoair
+tnoair, vnoair = calculate(t, v, dt, P, m)
+
+# plot velocity vs time with a line
+plt.plot(t, v, color = 'k', linestyle='-', label = 'Velocity vs time')
+# be sure to label the x and y axes
+plt.xlabel('Time (s)')
+plt.ylabel('Velocity (m/s)')
+# include a legend and figure title
+plt.legend()
+plt.title('Velocity vs. Time')
+plt.show()
+```
+![image](https://github.com/user-attachments/assets/d8381ac8-7984-4512-8f89-b1cef23e6d02)
+# Cyclist Lab: Adding Air Resistance
+* Air resistance limits velocity growth and forecasts a terminal velocity. 
+* With the previously defined drag force formula, the Euler velocity with air resistance updates with this step equation: v(i+1) = v(i) + (g - (bv(i)/m))Δt
+* Position updates the same way as without air resistance.
+* Air resistance increases until it balances gravity, at which point acceleration becomes zero and velocity stabilizes at terminal velocity: v(terminal) = mg/b
+```
+P = 400
+m = 70
+v0 = 4
+dt = 0.1
+tmax = 200
+rho = 1.225
+C = 0.5
+A = 0.33
+
+# calculate B2
+B2 = 0.5 * C * rho * A
+
+# call intialize from Part 1, save output as tnoair,vnoair
+# Already done
+
+# calculate the Euler method with no air resistance
+# save output as tnoair, vnoair
+# Already done
+
+# call intialize, save output as tair,vair
+tair, vair = initialize(v0, tmax, dt)
+
+# calculate the Euler method WITH air resistance
+# save output as tair, vair
+tair, vair = calculate_resist(tair, vair, dt, P, m, B2)
+
+plt.figure(figsize = (6,6))
+# plot velocity with no air resistance vs time with a solid line
+plt.plot(tnoair, vnoair, color = 'k', linestyle = '-', label = 'No air resistance')
+# plot velocity with air resistance vs time with a dashed line
+plt.plot(tair, vair, color = 'b', linestyle = '--', label = 'Air resistance')
+# be sure to label the x and y axes
+plt.xlabel('time (s)')
+plt.ylabel('velocity (m/s)')
+# include a legend and figure title
+plt.legend()
+plt.title('Bicycle simulation: velocity vs. time')
+plt.show()
+```
+![image](https://github.com/user-attachments/assets/e7d27984-2c31-40df-b9ed-657b00355a46)
+# Cyclist Lab: Takeaways
+* Without air resistance, velocity increases indefinitely.
+* With air resistance, velocity stabilizes at terminal velocity.
+* Using Euler’s method helps model real-world physics problems and approximate solutions for systems that are difficult to solve analytically
