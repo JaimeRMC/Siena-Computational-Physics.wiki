@@ -1,5 +1,4 @@
-TO ADD BEFORE GRADING:
-⚠️ Part 3 main function
+⚠️ TO ADD BEFORE GRADING: Part 3 main function ⚠️ 
 
 # Goals
 * How does damping affect the motion of a damped oscillator in the form of a mass on a spring?
