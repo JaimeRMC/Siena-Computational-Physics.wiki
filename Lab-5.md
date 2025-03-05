@@ -148,11 +148,80 @@ plt.legend()
 * Example: Shock absorbers in vehicles
 * This simulation: Increasing a beyond the critical value produces a plot where motion decays slower than in the critically damped case. 
 ## Update to acceleration function
+* With an added driving force, the acceleration equation becomes:
+ 
+$$ a_x = -\frac{k}{m} x - q v_x  + F_D sin(\Omega_D t)$$
+
+* For the simulation, FD = 0 and ω_D = 0 are added as optional input parameters to make it easier to add or take away the driving force term.
 ## Parameters & Plotting
+* Given Parameters
+    * A = 0.05, m = 1, k = 1, x0 = A, vx0 = 0, φ = 0
+    * ω = sqrt(k/m), T = 2π/ω, dt = T/100, tmax = 15T
+```
+
+plt.figure(figsize = (10,4))
+
+# adjust the spacing between plots
+plt.subplots_adjust(wspace=.3)
+
+# use q = 0.5 while we vary the values of FD
+myq = 0.5
+
+# set the frequency of the damping force, OmegaD, to 1/3 of the
+# natural frequency omega
+Omega_D = 1/3*omega
+
+# create a list of values to loop over
+FDlist = [0, 0.5, 1.2]
+for FD in FDlist:
+  # call initialize and save returned arrays as t, x, and v
+  t, x, v = initialize(x0, vx0, tmax, dt)
+
+  # call calculate
+  tc, xc, vc = euler_cromer_calculate(t, x, v, omega, dt, q=myq, FD=FD, Omega_D=Omega_D)
+
+  plt.subplot(1,2, 1)
+  # plot position versus time, label each plot with value of q and FD
+  plt.plot(tc,xc,label=f'q={myq}, FD={FD}')
+
+  plt.subplot(1,2,2)
+  # plot velocity vs position to create a phase-space diagram
+  # label each plot with value of q and FD
+  plt.plot(xc,vc,label=f'q={myq}, FD={FD}')
+
+
+# overplot your analytic solution from Part 1
+plt.subplot(1,2,1)
+t_analytic = np.linspace(0,tmax,1000)
+xeqn = A*np.cos(omega*t_analytic)
+plt.plot(t_analytic,xeqn,ls='--',lw=1,label='Analytic Solution')
+
+# add legend, labels and title for the left plot
+plt.legend()
+plt.xlabel("Time (s)")
+plt.ylabel("Position (m)")
+plt.title("SHO with Damping")
+
+plt.subplot(1,2,2)
+# add legend, labels and title for the right plot
+plt.legend()
+plt.xlabel("Position (m)")
+plt.ylabel("Velocity (m/s)")
+plt.title("Phase Space")
+```
+![image](https://github.com/user-attachments/assets/647c50a9-cb99-4d27-ad51-03aabf0b5430)
 
 # Part 3: Damped and Driven Pendulum
 ## Update to acceleration function
-## Update to calculate function
+* Recall - angular acceleration of a simple pendulum:
+
+$$ \frac{d^2\theta}{dt^2} = - \frac{g}{\ell} sin(\theta) $$
+
+* Simple harmonic motion is achieved at small angles (when sinθ~θ), and the square of angular velocity ω is the remaining g/l term.
+* Damping and driving forces produce bigger |θ|, resulting in chaotic motion and this updated acceleration equation:
+
+$$ a_\theta = -\omega^2 sin(\theta) - q \omega  + F_D sin(\Omega_D t)$$
+
 ## Parameters & Plotting
 
 # Conclusion
