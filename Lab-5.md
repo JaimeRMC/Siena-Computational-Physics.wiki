@@ -1,3 +1,6 @@
+TO ADD BEFORE GRADING:
+⚠️ Part 3 main function
+
 # Goals
 * How does damping affect the motion of a damped oscillator in the form of a mass on a spring?
 * How does a damping coefficient (q) influence oscillatory motion?
@@ -129,10 +132,22 @@ plt.legend()
 ![image](https://github.com/user-attachments/assets/76509075-d933-41f5-b8e6-d42b7079ad5c)
 
 # Part 2: Damped and Driven Mass on a Spring
-## Dry, Damp, Drenched!
-* Underdamped motion - 
-* Critically damped motion - 
-* Overdamped motion - 
+## Dry,  Damp,  Drenched!
+### Underdamped Motion
+* System oscillates while gradually losing energy due to damping
+* Longer than natural period due to energy loss
+* Example: swinging pendulum with air resistance
+* This simulation: Small q values produce plots with decreasing amplitude over time
+### Critically Damped Motion
+* System returns to equilibrium as quickly as possible without oscillating
+* Smooth motion
+* Example: Car suspension systems
+* This simulation: q value matches critical damping condition so that the plot reflects a smooth return to rest
+### Overdamped Motion
+* System takes longer to reach equilibrium
+* Damping force is too strong and produces excessive friction/resistance
+* Example: Shock absorbers in vehicles
+* This simulation: Increasing a beyond the critical value produces a plot where motion decays slower than in the critically damped case. 
 ## Update to acceleration function
 ## Parameters & Plotting
 
