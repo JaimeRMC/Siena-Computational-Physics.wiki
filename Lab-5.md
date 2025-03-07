@@ -180,6 +180,7 @@ Given parameters
 * T = 0.75
 * dt = T/100
 * tmax = 5T
+
 Now this code plots the Euler Approximation against the analytic solution: 
 ```
 # call initialize
@@ -231,3 +232,54 @@ plt.title("Energy vs Time")
 ![image](https://github.com/user-attachments/assets/bb37d872-65ef-48da-89f8-901a7b268e9a)
 
 # Part 3: Modeling motion with the Euler-Cromer Method
+## Updating the calculate function
+To reflect the Euler-Cromer method of using current instead of previous velocity, we update the calculate function to:
+* Calculate $v_{i}$ before  $x_{i}$
+* Use $v_{i}$ instead of $v_{i-1}$ when calculating $x_{i}$.
+
+```
+def euler_cromer_calculate(TIME, POSITION, VELOCITY, k, m, dt):
+  """
+  description: This function calculates the position and velocity as a function of time using the Euler-Cromer Method.
+  parameters: time array TIME, position array POSITION, velocity array VELOCITY, spring constant k, mass m, time step dt
+  return: New arrays for time, position, and velocity
+  """
+  n = len(TIME)
+  for i in range(n - 1):
+        acceleration = -k/m * POSITION[i]
+        VELOCITY[i+1] = VELOCITY[i] + acceleration * dt
+        POSITION[i+1] = POSITION[i] + VELOCITY[i+1] * dt
+  return TIME, POSITION, VELOCITY
+TIME, POSITION, VELOCITY = euler_cromer_calculate(TIME, POSITION, VELOCITY, k, m, dt)
+```
+We now plot this new Euler-Cromer solution:
+```
+def calculate_energy(POSITION, VELOCITY, m, k):
+    return 0.5 * m * VELOCITY**2 + 0.5 * k * POSITION**2
+
+TIME, POSITION, VELOCITY = euler_cromer_calculate(TIME, POSITION, VELOCITY, k, m, dt)
+energy = calculate_energy(POSITION, VELOCITY, m, k)
+
+plt.figure(figsize=(8,6))
+plt.plot(TIME, energy, label="Euler-Cromer Energy")
+plt.xlabel("Time (s)")
+plt.ylabel("Energy (J)")
+plt.title("Energy vs Time (Euler-Cromer)")
+plt.legend()
+plt.show()
+```
+![image](https://github.com/user-attachments/assets/2aaceb41-f7dc-43e4-b10e-7592d013934b)
+## Plotting speed vs position
+We make a plot of velocity vs position, which forms an ellipse, the expected shape for simple harmonic motion. It shows show energy is exchanged between kinetic and potential forms as the system oscillates—velocity is highest at equilibrium and drops to zero at maximum displacement. Since Euler-Cromer conserves energy better than standard Euler, the points stay on a stable path instead of spiraling outward or collapsing inward due to numerical errors.
+```
+plt.figure(figsize=(8,6))
+plt.scatter(POSITION, VELOCITY, c=TIME, cmap='viridis')
+plt.xlabel("Position (m)")
+plt.ylabel("Velocity (m/s)")
+plt.title("Velocity vs. Position (Euler-Cromer)")
+plt.colorbar(label="Time (s)")
+plt.show()
+```
+![image](https://github.com/user-attachments/assets/276ba29e-fc35-4a05-aee3-88155b7974a0)
+
+# Bonus
