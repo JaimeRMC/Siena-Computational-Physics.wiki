@@ -81,7 +81,7 @@ def pos(A, omega, phi, t):
   pos = A * np.cos((omega*t) - phi)
   return pos
 ```
-Now we plot the data set (blue) against the analytic solution (orange), playing with phi until there is a considerable match:
+Now we plot the data set against the analytic solution, playing with phi until there is a considerable match:
 ```
 phi = -np.pi/4 # radians
 
@@ -103,3 +103,131 @@ plt.show()
 | $k/m$ |70.2 |
 
 # Part 2: Modeling motion with Euler Method
+## Euler Method Review
+The Euler Method is a basic numerical technique to approximate solutions to differential equations. For SHM:
+* Compute acceleration from Hooke’s Law: 
+
+$$ a = -\frac{k}{m}x $$
+
+* Update velocity with the previous acceleration:
+
+$$ v_i+1 = v_i + a_i dt $$
+
+* Update position with the previous velocity:
+
+$$ x_{i+1} = x_i + v_{i+1} dt $$
+
+## Acceleration Function
+This is the code for our known function for acceleration:
+```
+def acceleration(k, m, x):
+  """
+  description: This function calculates the acceleration using Hooke's law.
+  parameters: Spring constant k, mass m, displacement from equilibrium x
+  return: acceleration a
+  """
+  # your code here
+  a = -(k*x)/m
+  return a
+```
+## Initialize Function
+This function initializes position and velocity arrays using np.zeros:
+```
+def initialize(x0, v0, tmax, dt):
+  """
+  description: This function calculates the number of times steps for use in the Euler approximation.
+  parameters: initial position x0, initial velocity v0, total time tmax, times step dt
+  return: time array, position array, velocity array
+  """
+  nsteps = int(tmax/dt) + 1
+
+  TIME = np.zeros(nsteps)
+  POSITION = np.zeros(nsteps)
+  VELOCITY = np.zeros(nsteps)
+
+  TIME[0] = 0.0
+  POSITION[0] = x0
+  VELOCITY[0] = v0
+
+  for i in range(1, nsteps):
+        TIME[i] = TIME[i-1] + dt
+
+  return TIME, POSITION, VELOCITY
+```
+## Euler Function
+As discussed at the beginning of the section, the Euler function updates position and velocity in a for loop:
+```
+def calculate(TIME, POSITION, VELOCITY, k, m, dt):
+  """
+  description: This function calculates the position and velocity as a function of time using the Euler Method.
+  parameters: time array TIME, position array POSITION, velocity array VELOCITY, spring constant k, mass m, time step dt
+  return: New arrays for time, position, and velocity
+  """
+  # your code here
+  for i in range(len(TIME) - 1):
+        acceleration = -k/m * POSITION[i]
+        VELOCITY[i+1] = VELOCITY[i] + acceleration * dt
+        POSITION[i+1] = POSITION[i] + VELOCITY[i] * dt
+  return TIME, POSITION, VELOCITY
+```
+## Parameters & Plotting
+Given parameters
+* x0 = 0.0293
+* v0 = 0.322
+* A = 0.041
+* m = 0.15
+* k = ω^2 * m
+* T = 0.75
+* dt = T/100
+* tmax = 5T
+Now this code plots the Euler Approximation against the analytic solution: 
+```
+# call initialize
+TIME, POSITION, VELOCITY = initialize(x0, v0, tmax, dt)
+
+# call calculate
+TIME, POSITION, VELOCITY = calculate(TIME, POSITION, VELOCITY, k, m, dt)
+
+# plot position versus time
+# set the figure size to (8,6)
+# overplot your analytic solution from Part 1
+
+x_analytic = x0 * np.cos(omega * TIME) + (v0 / omega) * np.sin(omega * TIME)
+
+plt.figure(figsize=(8,6))
+plt.plot(TIME, POSITION, label='Euler Approximation')
+plt.plot(TIME, x_analytic, '--', label='Analytic Solution')
+plt.xlabel('Time (s)')
+plt.ylabel('Position (m)')
+plt.title('Harmonic Oscillator: Euler vs Analytic')
+plt.legend()
+plt.show()
+```
+![image](https://github.com/user-attachments/assets/6959005c-8c12-4cb8-932c-a333283174e2)
+## Conservation of Energy
+The total mechanical energy of a mass oscillating on a spring is:
+
+$$ E = KE + PE  $$
+
+For a one-dimensional oscillator that is moving only in the x direction, the total energy is:
+
+$$ E = \frac{1}{2}m v_x^2 + \frac{1}{2} k x^2 $$
+
+Does the Euler solution conserve energy? Explain.
+* No, it does not conserve energy. The numerical errors accumulate over time, which means the computed energy will drift rather than stay constant.
+
+Is the Euler method a good approach for modeling oscillatory motion? Explain.
+* Yes, this is a good approach because the Euler method adds smaller and smaller steps for more accuracy, just as oscillatory motion features oscillations that have smaller and smaller amplitude. Reporting more of these oscillations in an approximation improves accuracy, but at the cost of more (smaller) equation.
+
+We now make a plot of total energy vs time for the Euler solution:
+```
+# Your plot of energy vs time here
+energy = ((0.5*m*VELOCITY**2)+(0.5*k*POSITION**2))
+plt.plot(TIME, energy)
+plt.xlabel("Time (s)")
+plt.ylabel("Energy (J)")
+plt.title("Energy vs Time")
+```
+![image](https://github.com/user-attachments/assets/bb37d872-65ef-48da-89f8-901a7b268e9a)
+
+# Part 3: Modeling motion with the Euler-Cromer Method
