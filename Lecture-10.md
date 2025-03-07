@@ -222,7 +222,7 @@ $$ \frac{d^2\theta}{dt^2} = - \frac{g}{\ell} sin(\theta) $$
 
 $$ a_\theta = -\omega^2 sin(\theta) - q \omega  + F_D sin(\Omega_D t)$$
 
-## Parameters & Plotting
+## ⚠️ Parameters & Plotting ⚠️
 
 # Conclusion
 * As the damping constant increases in a mass-spring system, the motion changes noticeably. 
