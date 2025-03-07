@@ -283,3 +283,31 @@ plt.show()
 ![image](https://github.com/user-attachments/assets/276ba29e-fc35-4a05-aee3-88155b7974a0)
 
 # Bonus
+We update the Euler-Cromer calculate function to include a damping force with the form:
+
+$$ F_{damping} = -bv_{x} $$
+```
+def euler_cromer_damped(TIME, POSITION, VELOCITY, k, m, dt, b):
+    n = len(TIME)
+    for i in range(n - 1):
+        acceleration = (-k * POSITION[i] - b * VELOCITY[i]) / m
+        VELOCITY[i+1] = VELOCITY[i] + acceleration * dt
+        POSITION[i+1] = POSITION[i] + VELOCITY[i+1] * dt
+    return TIME, POSITION, VELOCITY
+```
+By testing out different damping factors q, we plot the undamped Euler-Cromer against increasing damping factors:
+```
+b_values = [0.0, 0.5, 1.0, 2.0]  # Testing different damping factors
+plt.figure(figsize=(8,6))
+
+for b in b_values:
+    TIME, POSITION, VELOCITY = euler_cromer_damped(TIME, POSITION, VELOCITY, k, m, dt, b)
+    plt.plot(TIME, POSITION, label=f'b = {b}')
+
+plt.xlabel("Time (s)")
+plt.ylabel("Position (m)")
+plt.title("Damped Oscillation with Euler-Cromer")
+plt.legend()
+plt.show()
+```
+![image](https://github.com/user-attachments/assets/6aad68d2-0749-462f-bbaa-dfe99296f09f)
