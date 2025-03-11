@@ -220,7 +220,7 @@ $$ \frac{d^2\theta}{dt^2} = - \frac{g}{\ell} sin(\theta) $$
 * Simple harmonic motion is achieved at small angles (when sinθ~θ), and the square of angular velocity ω is the remaining g/l term.
 * Damping and driving forces produce bigger |θ|, resulting in chaotic motion and this updated acceleration equation:
 
-$$ a_\theta = -\omega^2 sin(\theta) - q \omega  + F_D sin(\Omega_D t)$$
+$$ a_\theta = -\omega^2 sin(\theta) - qv  + F_D sin(\Omega_D t)$$
 
 ## ⚠️ Parameters & Plotting ⚠️
 
