@@ -1,5 +1,3 @@
-⚠️ TO ADD BEFORE GRADING: Part 3 main function ⚠️ 
-
 # Goals
 * How does damping affect the motion of a damped oscillator in the form of a mass on a spring?
 * How does a damping coefficient (q) influence oscillatory motion?
@@ -222,7 +220,59 @@ $$ \frac{d^2\theta}{dt^2} = - \frac{g}{\ell} sin(\theta) $$
 
 $$ a_\theta = -\omega^2 sin(\theta) - qv  + F_D sin(\Omega_D t)$$
 
-## ⚠️ Parameters & Plotting ⚠️
+## Parameters & Plotting
+* Given parameters: theta0 = np.pi/6, omega0 = 0, g = 9.8, l = 9.8, omega = np.sqrt(g/l), T = 2 * np.pi/omega, dt = T/100, tmax = 10 * T, myq = 0.5, OmegaD = 2/3*omega
+```
+###   PLOTTING
+# make a figure with figsize=(10,4)
+plt.figure(figsize=(10,4))
+# adjust spacing between plots
+plt.subplots_adjust(wspace=.3)
+
+
+# calculate the result for the following damping forces
+FDlist = [0, 0.5, 1.2]
+
+# loop over values of FD
+for FD in FDlist:
+  # call initialize
+    #TIME, POSITION, VELOCITY = initialize(x0, v0, tmax, dt)
+    t, theta, v = initialize(theta0, omega0, tmax, dt)
+  # call calculateP
+    t, theta, omega_vals = calculateP(t, theta, v, omega, dt,  q=myq, FD=FD, OmegaD=OmegaD)
+
+  # plot position versus time in plt.subplot(1,2,1)
+    plt.subplot(1, 2, 1)
+    plt.plot(t, theta, label=f"FD = {FD}, q = {myq}")
+  # plot velocity vs time in plt.subplot(1,2,2)
+    plt.subplot(1, 2, 2)
+    plt.plot(theta, omega_vals, label=f"FD = {FD}, q = {myq}")
+
+# overplot your analytic solution
+plt.subplot(1,2,1)
+t_analytic = np.linspace(0,tmax,1000)
+xeqn = A*np.cos(omega*t_analytic)
+plt.plot(t_analytic, xeqn, 'k--', label="Analytic")
+
+# label axes for subplot(1,2,1) using 16 point font
+plt.xlabel("Time (s)", fontsize=16)
+plt.ylabel("Position (rad)", fontsize=16)
+
+# add a title and legend for suplot(1,2,1)
+plt.title("Damped and Driven Pendulum", fontsize=16)
+plt.legend()
+
+plt.subplot(1,2,2)
+# label axes for subplot(1,2,2) using 16 point font
+plt.xlabel("Position (rad)", fontsize=16)
+plt.ylabel("Velocity (rad/s)", fontsize=16)
+
+# add a title (Phase Space Diagram) and legend for suplot(1,2,2)
+plt.title("Phase Space Diagram", fontsize=16)
+plt.legend()
+plt.show()
+```
+![image](https://github.com/user-attachments/assets/84f45b21-92ca-4412-baec-8ae5ee60058f)
 
 # Conclusion
 * As the damping constant increases in a mass-spring system, the motion changes noticeably. 
