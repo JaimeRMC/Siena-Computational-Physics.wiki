@@ -1,5 +1,18 @@
 # Goals
+The primary goal of this lab is to model the motion of a planet orbiting a star using numerical integration techniques. Specifically, we aim to:
+* Implement a computational model of planetary motion using Newton's laws of motion and gravity.
+* Simulate the Earth's orbit around the Sun using Astronomical Units (AU) for distance and years for time.
+* Develop a flexible framework that can be adapted to model other two-body systems.
+* Analyze the stability and accuracy of different numerical integration methods, such as Euler's and Verlet’s methods.
+* Visualize orbital trajectories to understand the impact of different initial conditions on planetary motion.
 # Overview
+
+In this lab, we construct a numerical model to simulate planetary motion using an iterative time-stepping approach:
+* Initialization: Define the initial conditions for position, velocity, total simulation time, and time step.
+* Numerical Integration: Implement integration techniques such as Euler's and Verlet’s methods to update position and velocity iteratively.
+* Force Calculation: Compute the gravitational force acting on the planet based on Newton’s law of universal gravitation.
+* Simulation Execution: Run the numerical simulation over multiple time steps to track the planet’s motion.
+* Visualization: Plot the trajectory of the planet to verify that it follows an elliptical orbit, consistent with Kepler’s laws of planetary motion.
 # Functions
 ## Initialize
 * inputs x and y position and velocity, total time tmax, and time step dt
@@ -208,3 +221,7 @@ tarr, xarr, yarr, vxarr, vyarr = main(x0, y0, v0x, v0y, tmax, dt, cromer=True)
 ## Commentary
 This shows a nearly circular orbit instead of the expected elliptical orbit for Mars. However, the orbit looks stable, so the numerical integration is working correctly. The planet follows a closed path without drifting away or spiraling in. Kepler’s Third Law predicts a period of about 1.87 years for Mars, and from my plot, the planet completes an orbit in roughly the right amount of time.
 # Conclusion
+This lab demonstrates how numerical methods can be used to accurately model planetary motion. This exercise provides a foundation for further exploration of celestial mechanics and computational physics, allowing for extensions such as multi-body simulations and relativistic corrections. By leveraging computational techniques, we can:
+* Recreate realistic orbital paths that obey Kepler’s laws.
+* Compare the effectiveness of different numerical integration methods in terms of accuracy and stability.
+* Extend the model to explore variations in orbital parameters, such as different planetary masses or eccentricities.
