@@ -147,8 +147,109 @@ print(f"Area under the Gaussian from -3σ to 3σ: {area:.6f}")
 
 # Part 4 - Using python built-in functions
 ## scipy.integrate.trapezoid
+* This tool helps our code automatically perform the trapezoid integration on a defined 2D geometry.
 ## Half circle area vs expectation
+```
+# import scipy.integrate.trapezoid
+from scipy.integrate import trapezoid
+import numpy as np
+
+# set up x and y arrays for the half circle
+r = 1
+x = np.linspace(-r, r, 1000)
+y = np.sqrt(r**2 - x**2)  # upper half of a circle
+
+# call scipy.integrate.trapezoid to perform the integration
+area = trapezoid(y, x)
+
+# print your result and the expected answer in a formatted print statement
+expected = 0.5 * np.pi * r**2  # area of a half circle
+print(f"Half circle area (numerical): {area:.6f}")
+print(f"Expected value: {expected:.6f}")
+```
+* Half circle area (numerical): 1.570744
+* Expected value: 1.570796 
 ## Gaussian area vs expectation
+```
+# import scipy.integrate.trapezoid
+from scipy.integrate import trapezoid
+import numpy as np
+
+# set up x and y arrays for the gaussian
+mean = 0
+sigma = 1
+x = np.linspace(-sigma, sigma, 1000)
+y = (1 / (sigma * np.sqrt(2 * np.pi))) * np.exp(-0.5 * ((x - mean) / sigma)**2)
+
+# call scipy.integrate.trapezoid to perform the integration between -sigma and sigma
+area = trapezoid(y, x)
+
+# print your result and the expected answer in a formatted print statement
+expected = 0.682689  # accepted area under the normal distribution from -σ to σ (same source as part 2)
+print(f"Gaussian area (numerical): {area:.6f}")
+print(f"Expected value: {expected:.6f}")
+```
+* Gaussian area (numerical): 0.682689
+* Expected value: 0.682689
 # Part 5 - Calculating area using Monte Carlo
 ## mcintegrate function
+* We now define a new function to use the Monte Carlo technique of analyzing random points on a geometry to get an area estimation.
+```
+# your monte carlo function here
+
+def mcintegrate(func, xmin, xmax, ymin, ymax, N, visualize=False):
+    '''
+    Estimates the area under a function using Monte Carlo integration.
+
+    Inputs:
+    - func: the function to integrate
+    - xmin, xmax: bounds in x
+    - ymin, ymax: bounds in y (for bounding box)
+    - N: number of random points
+    - visualize: whether to show a scatter plot of hits and misses
+
+    Returns:
+    - Estimated area under the curve
+    '''
+    # This is generating random (x, y) points in the bounding box
+    x_rand = np.random.uniform(xmin, xmax, N)
+    y_rand = np.random.uniform(ymin, ymax, N)
+
+    # This is evaluating the function at the random x-points
+    y_func = func(x_rand)
+
+    # This counts how many points fall below the function
+    hits = y_rand <= y_func
+    area_box = (xmax - xmin) * (ymax - ymin)
+    area_estimate = area_box * np.sum(hits) / N
+
+    # Visualization
+    if visualize:
+        x_vals = np.linspace(xmin, xmax, 1000)
+        plt.plot(x_vals, func(x_vals), 'k-', label='Function')
+        plt.scatter(x_rand[hits], y_rand[hits], color='blue', s=1, label='Below (hits)')
+        plt.scatter(x_rand[~hits], y_rand[~hits], color='red', s=1, label='Above (misses)')
+        plt.title(f"Monte Carlo Estimate: Area ≈ {area_estimate:.6f}")
+        plt.legend()
+        plt.xlabel("x")
+        plt.ylabel("y")
+        plt.grid(True)
+        plt.show()
+
+    return area_estimate
+```
 ## Running Monte Carlo integration function
+* Using our Monte Carlo function and making sure the “visualize” Boolean is true, we graph the integrated function, and sort the random points into color-coded groups according to whether they are above or below the function.
+```
+# your code to calculate the area of a half circle using monte carlo
+
+def mycircle2(x): # Wasn't sure how/if to use the previous circle function
+    return np.sqrt(1 - x**2)
+
+area = mcintegrate(mycircle2, xmin=-1, xmax=1, ymin=0, ymax=1, N=100000, visualize=True)
+
+expected = 0.5 * np.pi # Expected value is half the area of a unit circle
+print(f"Monte Carlo estimate: {area:.6f}")
+print(f"Expected value: {expected:.6f}")
+```
+![image](https://github.com/user-attachments/assets/d3a72abb-d0fa-42f0-86a5-a7a57c98237a)
