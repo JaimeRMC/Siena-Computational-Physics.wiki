@@ -62,7 +62,33 @@ print(f'Area = {A:.5f} units squared')
 ## Accuracy of integral
 * Since r = 2, we know that the exact area of the circle is π*2^2, which is 4π. Using the percent error formula, we calculate how far away our trapezoid integration method was from the exact circle area, 4π.
 
+Percent Error = (|Experimental − Theoretical| / Theoretical) × 100%
+
+```
+A_true = 0.5*np.pi*r**2 # factor of 0.5 for semicircle
+
+error = abs((A - A_true)/A_true)*100
+print(f'Error = {error}%')
+```
+
 ## Impact of spacing in the x-array
+* We repeat the calculation by replacing 100 steps with 1000 steps. As the size of the steps in the x-direction decreases, the accuracy of the integral improves. This is because smaller steps allow the trapezoids used in the approximation to follow the shape of the curve more closely, which reduces the error in the estimate.
+
+```
+# New area with increased timesteps
+r = 2
+x = np.linspace(-2,2,1000)
+y = mycircle(r, x)
+A_new = trap(y,x)
+print(f'Area = {A_new:.5f} units squared')
+
+# New error with increased timesteps
+A_true = 0.5*np.pi*r**2 # factor of 0.5 for semicircle
+error_new = abs((A_new - A_true)/A_true)*100
+print(f'New error = {error_new}%')
+```
+* The new area is found to be 6.28297 units squared, and the new error is reduced to less than 0.004%.
+
 # Part 3 - Integral of the Gaussian distribution
 ## mygauss function
 ## Integrating the Gaussian for different x ranges
