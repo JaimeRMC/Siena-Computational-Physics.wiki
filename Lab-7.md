@@ -91,10 +91,60 @@ print(f'New error = {error_new}%')
 
 # Part 3 - Integral of the Gaussian distribution
 ## mygauss function
+* This is the Gaussian function that the mygauss function uses to turn inputs of x, mean, and sigma into the f(x) output.
+
+$$  f(x) = \frac{1}{\sqrt{2 \pi} \sigma} e^{-\frac{1}{2}\left(\frac{x-\bar{x}}{\sigma}\right)^2} $$
+
+```
+def mygauss(x, mean, sigma):
+  '''
+  This function calculates and outputs f(x) using the given gaussian function formula and inputs x, mean, and sigma.
+  '''
+  f_x = (1/(sigma*np.sqrt(2*np.pi))) * np.exp(-0.5*((x-mean)/sigma)**2)
+  return f_x
+```
 ## Integrating the Gaussian for different x ranges
 ### -σ < x < σ
+```
+sigma = 1
+mean = 0
+
+x_vals = np.linspace(-sigma, sigma, 1000)
+y_vals = mygauss(x_vals, mean, sigma)
+
+area = trap(y_vals, x_vals)
+
+print(f"Area under the Gaussian from -σ to σ: {area:.6f}")
+```
+* Area under the Gaussian from -σ to σ: 0.682689
 ### -2σ < x < 2σ
+```
+sigma = 1
+mean = 0
+
+x_vals = np.linspace(-2*sigma, 2*sigma, 1000)
+y_vals = mygauss(x_vals, mean, sigma)
+
+area = trap(y_vals, x_vals)
+
+print(f"Area under the Gaussian from -2σ to 2σ: {area:.6f}")
+```
+* Area under the Gaussian from -2σ to 2σ: 0.954499
+
 ### -3σ < x < 3σ
+```
+sigma = 1
+mean = 0
+
+x_vals = np.linspace(-3*sigma, 3*sigma, 1000)
+y_vals = mygauss(x_vals, mean, sigma)
+
+area = trap(y_vals, x_vals)
+
+print(f"Area under the Gaussian from -3σ to 3σ: {area:.6f}")
+```
+* Area under the Gaussian from -3σ to 3σ: 0.997300
+
 # Part 4 - Using python built-in functions
 ## scipy.integrate.trapezoid
 ## Half circle area vs expectation
