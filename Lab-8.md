@@ -280,15 +280,268 @@ plt.title('Power vs Frequency for Trumpet')
     * This note is in the audible range.
 
 # Part B0 - Calculating the Frequency Array
+* When we use np.fft.rfft to compute the Fourier Transform, it gives us an array showing the strength of the different sine and cosine waves that make up the original signal.
+* If you already have a time array t, you can generate the matching frequency values to plot alongside the rfft output
+```
+n=len(t)
+dt = (t[1]-t[0])*(n-1)
 
+# create an array of frequency values that you can plot
+# with the output from np.fft.rfftfreq
+frequency = np.fft.rfftfreq(n, d = dt)
+```
 
 # Part B1 - Code Your Own FFT
+```
+from numpy import zeros
+from cmath import exp,pi # complex math
 
+# your function here
+def dft(y):
+  """
+  PARAMETERS
+  y: array giving amplitude at evenly spaced time intervals
+
+  RETURN
+  c: fourier coefficients
+
+  """
+  N = len(y) # y is the input array of amplitude at discrete time intervals
+  c = np.zeros(N//2+1,complex) # set up array to store coefficients
+
+  for n in np.arange(N//2+1): # looping over frequencies from 0 to N/2+1
+    for m in np.arange(N): # loop over the y array, which effectively loops over time
+      c[n] += y[m]*exp((-2j*pi*m*n)/N) # compute new term and add to coefficient
+  return c
+```
+* We now recreate the composite cosine wave from the earlier part of the lab, and pass its amplitude values into your DFT function.
+```
+# rebuild sum of 3 cosine waves here
+om = np.array([np.pi,2*np.pi,4*np.pi])
+Twave = 2*np.pi/om
+print(Twave)
+amp = [0.5,1,0.75]
+phi = [np.pi/2,np.pi,3*np.pi/2]
+phi = np.zeros(len(om))
+t = np.linspace(0,4,100)
+plt.figure()
+sumwave = np.zeros(len(t))
+for i,o in enumerate(om):
+  y = amp[i]*np.cos(om[i]*t+phi[i])
+  sumwave += y
+  plt.plot(t,y,label=f"cos wave {i}")
+plt.plot(t,sumwave,lw='3',color='k',ls='-',label='Sum',alpha=0.5)
+plt.legend()
+```
+![image](https://github.com/user-attachments/assets/e31bd93b-99e2-4285-a827-ba4727ab3219)
+* Then, we compare the output from the function with the output from np.fft.rfft
+```
+# plot the absolute value of the frequency spectrum for both
+# plot your results using points
+n=len(t)
+dt = (t[1]-t[0])*(n-1)
+frequency = np.fft.rfftfreq(n, d = dt) # create an array of frequency values that you can plot with the output from np.fft.rfftfreq
+Y = np.fft.rfft(sumwave)
+
+plt.figure()
+
+plt.plot(frequency, np.abs(dft), 'bo', markersize=4, label='dft function')
+plt.plot(frequency, np.abs(Y), 'co', markersize=12, mfc='None', label='np.fft.rfft')
+
+plt.xlabel('Frequency (Hz)')
+plt.ylabel('Fourier Coefficient')
+plt.title('Frequency vs dft')
+plt.grid()
+plt.legend()
+```
+![image](https://github.com/user-attachments/assets/0acd9c0c-bdf8-42c8-b646-a5a73be19d24)
 
 # Part B2 - The Inverse Fourier Transform
+* Took inverse FFT to verify reconstruction.
+* Highlighted how much frequency data is enough to recover the signal.
+```
+# your code here
+Y = np.fft.rfft(sumwave)
+Yinv = np.fft.irfft(Y)
 
+# your plot here
+plt.figure(figsize=(10,6))
+plt.plot(t, sumwave, label='Original')
+plt.plot(t, Yinv, 'ko', label='Yinv')
+plt.xlabel('Time (s)')
+plt.ylabel('Amplitude')
+```
+![image](https://github.com/user-attachments/assets/7e7988d6-4fb6-4364-bf5f-54f30a726a46)
 
 # Part B3 - Filter out noise from an audio signal
+* Created a noisy signal.
+```
+# Your code here to construct input signal
+omega = [np.pi, 10*np.pi, 15*np.pi]
+A = [1,1/10,1/15]
 
+f1 = A[0]*np.cos((omega[0]*t) + phi[0])
+f2 = A[1]*np.cos((omega[1]*t) + phi[1])
+f3 = A[2]*np.cos((omega[2]*t) + phi[2])
+
+# plot the input signal
+plt.figure()
+plt.plot(t, f1+f2+f3)
+
+plt.xlabel('Time (s)')
+plt.ylabel('Amplitude')
+```
+![image](https://github.com/user-attachments/assets/4778541d-ba97-41da-9030-13b8d57d6c27)
+* Applied FFT, removed high-frequency noise components.
+```
+def filter_noise(y, fmax=10):
+
+    newY = np.fft.rfft(y)
+
+    n = len(y)
+    dt = t[1] - t[0]
+    newfrequency = np.fft.rfftfreq(n, d=dt)
+
+    newY[newfrequency > fmax] = 0
+
+    yfiltered = np.fft.irfft(newY, n=n)
+
+    return yfiltered, newY
+```
+* Reconstructed signal using inverse FFT to show effect of filtering.
+```
+# Compute frequency bins again
+n = len(y)
+dt = t[1] - t[0]
+frequencies = np.fft.rfftfreq(n, d=dt)
+
+# Compute original FFT
+original_fft = np.fft.rfft(y)
+
+# Plot: match professor’s formatting
+plt.figure(figsize=(6, 5))
+plt.scatter(frequencies, np.abs(original_fft), label='original', color='blue')
+plt.scatter(frequencies, np.abs(newY), label='cleaned', facecolors='none', edgecolors='cyan')
+plt.axvline(10, color='black', linestyle='--', label='fmax=10Hz')
+plt.xlabel('Frequency')
+plt.ylabel('Amplitude of Fourier Component')
+plt.title('Fourier Components for Original and Cleaned Data')
+plt.legend(facecolor='white', edgecolor='black')
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+```
+![image](https://github.com/user-attachments/assets/9fa43b8d-3af2-4f3a-b8c4-ce5628f0d35d)
 
 # Part B4 - Read in wav file and analyze it
+* Loaded .wav file, extracted audio data.
+* Computed and plotted its frequency spectrum.
+```
+# compare all 4 audio files in one figure with 4 rows and 1 column
+fig, axs = plt.subplots(4, 1, figsize=(10, 8), sharex=True)
+
+# Violin
+samplerate, signal = wavfile.read("violin-C4.wav")
+N = len(signal)
+T = 1 / samplerate
+t_array = np.arange(0, N / samplerate, T)[:len(signal)]
+axs[0].plot(t_array, signal)
+axs[0].set_ylabel("Amplitude")
+axs[0].set_title("Violin - C4")
+
+# Flute
+samplerate, signal = wavfile.read("flute-C4.wav")
+N = len(signal)
+T = 1 / samplerate
+t_array = np.arange(0, N / samplerate, T)[:len(signal)]
+axs[1].plot(t_array, signal)
+axs[1].set_ylabel("Amplitude")
+axs[1].set_title("Flute - C4")
+
+# Piano
+samplerate, signal = wavfile.read("piano-C4.wav")
+N = len(signal)
+T = 1 / samplerate
+t_array = np.arange(0, N / samplerate, T)[:len(signal)]
+axs[2].plot(t_array, signal)
+axs[2].set_ylabel("Amplitude")
+axs[2].set_title("Piano - C4")
+
+# Trumpet
+samplerate, signal = wavfile.read("trumpet-C4.wav")
+N = len(signal)
+T = 1 / samplerate
+t_array = np.arange(0, N / samplerate, T)[:len(signal)]
+axs[3].plot(t_array, signal)
+axs[3].set_ylabel("Amplitude")
+axs[3].set_title("Trumpet - C4")
+axs[3].set_xlabel("Time (sec)")
+
+plt.tight_layout()
+plt.show()
+```
+![image](https://github.com/user-attachments/assets/882ec2a5-845b-44ee-9ed5-ebd8b52a11b7)
+* Plotted the output from fft (plot power versus frequency) for all 4 instruments
+```
+fig, axs = plt.subplots(4, 1, figsize=(8, 10), sharex=True) # source: stack overflow
+
+# Piano
+samplerate, signal = wavfile.read("piano-C4.wav")
+N = len(signal)
+dt = 1 / samplerate
+freqs = np.fft.rfftfreq(N, d=dt)
+fft_mag = np.abs(np.fft.rfft(signal))**2
+axs[0].plot(freqs, fft_mag)
+axs[0].set_ylabel("Power")
+axs[0].set_title("piano")
+
+# Violin
+samplerate, signal = wavfile.read("violin-C4.wav")
+N = len(signal)
+dt = 1 / samplerate
+freqs = np.fft.rfftfreq(N, d=dt)
+fft_mag = np.abs(np.fft.rfft(signal))**2
+axs[1].plot(freqs, fft_mag)
+axs[1].set_ylabel("Power")
+axs[1].set_title("violin")
+
+# Trumpet
+samplerate, signal = wavfile.read("trumpet-C4.wav")
+N = len(signal)
+dt = 1 / samplerate
+freqs = np.fft.rfftfreq(N, d=dt)
+fft_mag = np.abs(np.fft.rfft(signal))**2
+axs[2].plot(freqs, fft_mag)
+axs[2].set_ylabel("Power")
+axs[2].set_title("trumpet")
+
+# Flute
+samplerate, signal = wavfile.read("flute-C4.wav")
+N = len(signal)
+dt = 1 / samplerate
+freqs = np.fft.rfftfreq(N, d=dt)
+fft_mag = np.abs(np.fft.rfft(signal))**2
+axs[3].plot(freqs, fft_mag)
+axs[3].set_ylabel("Power")
+axs[3].set_title("flute")
+axs[3].set_xlabel("Frequency (Hz)")
+
+plt.tight_layout()
+plt.show()
+```
+![image](https://github.com/user-attachments/assets/8fd802ae-a602-4e72-968e-d9927b7f68a3)
+* Adding noise to a wav file
+    * Selected from provided files.  
+    * Read the file and computed the real Fourier transform using `rfft`.  
+    * Added noise by setting one of the Fourier coefficients to a non-zero value.  
+    * Applied the inverse transform (`irfft`) to reconstruct the modified signal.  
+    * Played the resulting sound file to hear the effect of the noise.
+```
+from IPython.display import Audio
+
+samplerate, signal = wavfile.read("violin-C4.wav")
+newY = np.fft.rfft(signal)
+newY[800] = 1e7
+newsignal = np.fft.irfft(newY)
+Audio(data=newsignal, rate=samplerate)
+```
