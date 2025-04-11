@@ -166,5 +166,13 @@ plt.show()
 
 # Part 3: Recommending Changes in Construction Practices
 ## Resonant frequency vs building stories
+This formula relates a building’s number of stories to its resonant frequency:
+
+$$
+f_0 = \frac{10}{N_{stories}}
+$$
+
 ## Question 7
+Buildings between about 18 and 33 stories tall would be most at risk. This range matches the dominant frequency of the earthquake (0.3 to 0.55 Hz) based on the rule that a building’s resonant frequency is roughly ten divided by the number of stories. These buildings are more likely to experience strong resonance and shaking during a similar event.
 ## Question 8
+I'd recommend extra design requirements for buildings in the 18 to 33 story range, including dampers, base isolation, or structural reinforcements to reduce resonance. Building codes should also require frequency analysis during design, so structures avoid matching dominant seismic frequencies.
